@@ -1,8 +1,8 @@
 # Cliploom
 
-**Good stories. Great little clips.** A personal video clipping studio with local transcription, an editable transcript, suggested moments, caption styles, framing controls, and clean MP4 downloads.
+**Good stories. Great little clips.** Cliploom turns long recordings into short, captioned videos from your own computer.
 
-Inspired by Choppity's public upload-to-clips experience, investigated with [REA](https://github.com/morluto/rea). Original Cliploom branding, interface, and independent processing code. See the [reference investigation](docs/research/reference-analysis.md).
+Upload a video or import a public YouTube link, transcribe it locally, and choose the moments you want to share. Edit the transcript, adjust the framing, style your captions, and export a clean MP4. Your projects stay on your computer, with no subscription or export credits.
 
 ![Cliploom landing page](docs/screenshots/landing.png)
 
