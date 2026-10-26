@@ -1,0 +1,10 @@
+export type Segment = { start: number; end: number; text: string };
+export type Candidate = { start: number; end: number; title: string; score: number; reason: string };
+export type Job = { id: string; kind: string; state: string; progress: number; message: string };
+export type Rendered = { id: string; title: string; start: number; end: number; aspect: string; duration: number; width: number; height: number };
+export type Project = { id: string; name: string; duration: number; width: number; height: number; source: string | null; status: string; transcript: Segment[]; candidates: Candidate[]; renders: Rendered[]; job: Job | null; createdAt: string };
+export type ProjectSummary = Pick<Project,'id'|'name'|'duration'|'source'|'status'|'job'|'createdAt'> & { clips: number };
+export type Health = { ffmpeg: boolean; ffprobe: boolean; downloader: boolean; models: Record<string, boolean>; maxUploadMB: number; dataDirectory: string };
+export const activeStates = ['queued', 'importing', 'transcribing', 'suggesting', 'rendering'];
+export const busy = (project: { status: string } | null) => !!project && activeStates.includes(project.status);
+export const time = (seconds: number) => `${Math.floor(seconds/60).toString().padStart(2,'0')}:${Math.floor(seconds%60).toString().padStart(2,'0')}`;

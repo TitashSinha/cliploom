@@ -9,3 +9,5 @@ data/
 models/
 research-raw/
 *.log
+
+*.tsbuildinfo
