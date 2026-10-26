@@ -1,6 +1,6 @@
 # Cliploom proposed design
 
-Status: ready for user review; implementation awaits design approval.
+Status: approved by Titash ("go ahead") on 2026-10-26; initial implementation completed. See docs/VERIFICATION.md for checks and limits.
 
 ## Goal
 
