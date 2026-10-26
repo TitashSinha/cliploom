@@ -20,7 +20,7 @@ Off-white background; bordered floating navigation; a two-column hero with expla
 
 ## Recovered behavior
 
-The extracted `inline-12.js` handles file selection previews and removal, link previews, form validation, and submission. Its `runToolProcessing` function (starting at line 156) assigns `https://app.choppity.com/auth/register` as the default destination. For the `free-ai-clip-maker` slug it displays three progress strings on a 1,500 ms interval, then navigates after another 800 ms. This branch contains no media upload or clip-generation request. The form submit listener starts at line 280.
+The extracted `inline-12.js` handles file selection previews and removal, link previews, form validation, and submission. Its `runToolProcessing` function (starting at line 157) assigns `https://app.choppity.com/auth/register` as the default destination. For the `free-ai-clip-maker` slug it displays three progress strings on a 1,500 ms interval, then navigates after another 800 ms. This branch contains no media upload or clip-generation request. The form submit listener starts at line 280.
 
 This supports a narrow conclusion: the inspected public page funnels users into registration. It does not reveal how authenticated clipping, transcription, ranking, or tracking work. Descriptions of those capabilities on the page are product claims, not reverse-engineered implementation evidence.
 
