@@ -3,7 +3,7 @@ import { ArrowRight, Check, FileVideo, Link2, LoaderCircle, Upload, X } from 'lu
 import type { Health, Project } from '../types';
 import { api, json } from '../api';
 
-export default function ImportCard({ health, onImport, onError }: { health: Health | null; onImport: (project: Project) => void; onError: (message: string) => void }) {
+export default function ImportCard({ health, onImport, onError }: { health: Health | null; onImport: (project: Project) => void | Promise<void>; onError: (message: string) => void }) {
   const [mode, setMode] = useState<'file'|'url'>('file');
   const [file, setFile] = useState<File|null>(null);
   const [url, setUrl] = useState('');
@@ -25,7 +25,7 @@ export default function ImportCard({ health, onImport, onError }: { health: Heal
       const project = mode==='file'
         ? await api<Project>('/projects/upload', { method:'POST', headers:{'x-filename':encodeURIComponent(file!.name)}, body:file })
         : await api<Project>('/projects/url', json({url}));
-      onImport(project);
+      await onImport(project);
     } catch (error) { onError((error as Error).message); }
     finally { setUploading(false); }
   }

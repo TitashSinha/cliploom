@@ -1,7 +1,7 @@
 annotated-doc==0.0.5
 annotated-types==0.8.0
 anyio==4.15.1
-av==19.0.2
+av==16.1.0
 certifi==2026.10.23
 click==8.5.0
 colorama==0.4.6
@@ -39,3 +39,5 @@ truststore==0.10.5
 typing-extensions==4.16.0
 typing-inspection==0.4.4
 uvicorn==0.54.0
+yt-dlp==2026.10.21
+yt-dlp-ejs==0.8.0

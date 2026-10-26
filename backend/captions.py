@@ -67,13 +67,18 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
         if not words:
             continue
         # Readable short groups; highlight timing is approximate within a transcript segment.
-        step = (b-a) / len(words)
+        step = (segment['end']-segment['start']) / len(words)
         for i in range(0, len(words), 5):
             group = words[i:i+5]
+            group_start = segment['start'] + i*step
+            group_end = segment['start'] + (i+len(group))*step
+            shown_start, shown_end = max(start, group_start), min(end, group_end)
+            if shown_end <= shown_start:
+                continue
             text = ' '.join(group)
             if style == 'bold':
                 text = r'{\c&H83D1FF&}' + text.upper()
             elif style == 'karaoke':
                 text = r'{\1c&H83D1FF&\2c&HFFFFFF&}' + ' '.join(r'{\k' + str(max(1, round(step*100))) + '}' + word for word in group)
-            lines.append(f'Dialogue: 0,{timestamp(a-start+i*step)},{timestamp(min(b-start,a-start+(i+len(group))*step))},Default,,0,0,0,,{text}')
+            lines.append(f'Dialogue: 0,{timestamp(shown_start-start)},{timestamp(shown_end-start)},Default,,0,0,0,,{text}')
     return header + '\n'.join(lines) + '\n'

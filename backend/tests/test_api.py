@@ -37,6 +37,9 @@ def test_upload_caption_validation_and_missing_model(client, tmp_path):
     url = '/api/projects/' + project['id']
     assert project['duration'] == pytest.approx(3, abs=.1)
     assert client.get(url + '/media', headers={'range': 'bytes=0-99'}).status_code == 206
+    # Projects created before codec/preview metadata was added remain playable.
+    client.app.state.store.update(project['id'], videoCodec=None, preview=None)
+    assert client.get(url + '/media').status_code == 200
     assert client.put(url + '/transcript', json={'segments': [{'start': 0, 'end': 5, 'text': 'bad'}]}).status_code == 422
     valid = client.put(url + '/transcript', json={'segments': [{'start': 0, 'end': 2, 'text': 'A good thought.'}]})
     assert valid.status_code == 200
@@ -72,3 +75,20 @@ def test_restart_marks_abandoned_work_as_retryable(tmp_path):
     store.recover()
     assert store.get(project['id'])['status'] == 'failed'
     assert 'restart' in store.get(project['id'])['job']['message']
+
+
+def test_mov_upload_creates_a_browser_playable_preview(client, tmp_path):
+    source = tmp_path / 'legacy.mov'
+    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'lavfi', '-i', 'color=s=160x90:d=1', '-c:v', 'prores_ks', str(source)], check=True)
+    response = client.post('/api/projects/upload', content=source.read_bytes(), headers={'x-filename':'legacy.mov'})
+    assert response.status_code == 201
+    project = response.json()
+    deadline = time.monotonic()+8
+    while project['status'] in {'queued','importing'} and time.monotonic()<deadline:
+        time.sleep(.05)
+        project = client.get('/api/projects/'+project['id']).json()
+    assert project['status'] == 'completed', project['job']
+    assert project['preview'] == 'preview.mp4'
+    video = client.get('/api/projects/'+project['id']+'/media')
+    assert video.status_code == 200
+    assert video.headers['content-type'] == 'video/mp4'

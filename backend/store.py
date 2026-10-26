@@ -26,7 +26,7 @@ class Store:
         project_id = uuid.uuid4().hex
         project = dict(id=project_id, name=name[:180], createdAt=datetime.now(timezone.utc).isoformat(),
                        duration=0, width=0, height=0, source=None, transcript=[], candidates=[], renders=[],
-                       job=None, status='empty')
+                       job=None, status='empty', revision=0, preview=None)
         with self.lock:
             self.directory(project_id).mkdir()
             self._write(project)
@@ -49,6 +49,7 @@ class Store:
         with self.lock:
             project = self.get(project_id)
             project.update(copy.deepcopy(changes))
+            project['revision'] = project.get('revision', 0) + 1
             self._write(project)
             return project
 

@@ -1,6 +1,8 @@
 import os
+import importlib.util
 import re
 import shutil
+import sys
 import uuid
 from contextlib import asynccontextmanager
 from pathlib import Path
@@ -50,6 +52,7 @@ def create_app(data: Path | None = None, models: Path | None = None):
     store = Store(data or Path(os.getenv('CLIPLOOM_DATA', ROOT / 'data')))
     model_root = (models or Path(os.getenv('CLIPLOOM_MODELS', ROOT / 'models'))).resolve()
     max_bytes = int(os.getenv('CLIPLOOM_MAX_MB', '2048')) * 1024 * 1024
+    downloader = [sys.executable, '-m', 'yt_dlp'] if importlib.util.find_spec('yt_dlp') else (['yt-dlp'] if shutil.which('yt-dlp') else [])
     jobs = Jobs(store)
 
     @asynccontextmanager
@@ -99,10 +102,23 @@ def create_app(data: Path | None = None, models: Path | None = None):
             raise HTTPException(404, 'The source file is missing from this computer.')
         return path
 
+    def finish_import(project_id: str, source: Path, cancel, update):
+        info = media.probe(source)
+        preview_path = source
+        if media.needs_preview(source.suffix, info):
+            update('importing', .5, 'Preparing a browser-friendly preview')
+            preview_path = source.with_name('preview.mp4')
+            try:
+                media.preview(source, preview_path, cancel)
+            except Exception:
+                preview_path.unlink(missing_ok=True)
+                raise
+        store.update(project_id, source=source.name, preview=preview_path.name, **info)
+
     @app.get('/api/health')
     def health():
         return dict(name='Cliploom', ffmpeg=bool(shutil.which('ffmpeg')), ffprobe=bool(shutil.which('ffprobe')),
-                    downloader=bool(shutil.which('yt-dlp')), models={m: speech.ready(model_root, m) for m in speech.MODELS},
+                    downloader=bool(downloader), models={m: speech.ready(model_root, m) for m in speech.MODELS},
                     maxUploadMB=max_bytes//1024//1024, dataDirectory=str(store.root))
 
     @app.get('/api/projects')
@@ -132,7 +148,10 @@ def create_app(data: Path | None = None, models: Path | None = None):
             # Probe outside the event loop; upload stays bounded in memory.
             from starlette.concurrency import run_in_threadpool
             info = await run_in_threadpool(media.probe, path)
-            return store.update(project['id'], source=path.name, status='ready', **info)
+            if media.needs_preview(extension, info):
+                store.update(project['id'], source=path.name, **info)
+                return jobs.submit(project['id'], 'importing', lambda cancel, update: finish_import(project['id'], path, cancel, update))
+            return store.update(project['id'], source=path.name, preview=path.name, status='ready', **info)
         except Exception:
             path.unlink(missing_ok=True)
             store.update(project['id'], status='failed', job={'message': 'Import failed. Choose a readable video file.', 'state': 'failed', 'progress': 0})
@@ -143,12 +162,12 @@ def create_app(data: Path | None = None, models: Path | None = None):
         parsed = urlparse(payload.url)
         if parsed.scheme != 'https' or parsed.hostname not in {'youtube.com', 'www.youtube.com', 'm.youtube.com', 'youtu.be'} or parsed.username or parsed.password or parsed.port:
             raise ValueError('Use a public HTTPS YouTube video link, or upload a video file.')
-        if not shutil.which('yt-dlp'):
+        if not downloader:
             raise HTTPException(409, 'yt-dlp is missing. Install it or upload a file.')
         project = store.create('YouTube video')
         directory = store.directory(project['id'])
         def operation(cancel, update):
-            media.run(['yt-dlp', '--ignore-config', '--no-playlist', '--no-write-info-json', '--no-write-thumbnail',
+            media.run([*downloader, '--ignore-config', '--no-playlist', '--no-progress', '--js-runtimes', 'node', '--socket-timeout', '15', '--retries', '2', '--no-write-info-json', '--no-write-thumbnail',
                        '--max-filesize', str(max_bytes), '--match-filter', 'duration <= 7200', '--restrict-filenames',
                        '-f', 'bv*[height<=1080]+ba/b[height<=1080]', '--merge-output-format', 'mp4',
                        '-o', str(directory / 'source.%(ext)s'), '--', payload.url], cancel)
@@ -159,7 +178,7 @@ def create_app(data: Path | None = None, models: Path | None = None):
             if source.stat().st_size > max_bytes:
                 source.unlink()
                 raise ValueError('Downloaded video exceeds the configured file limit.')
-            store.update(project['id'], source=source.name, **media.probe(source))
+            finish_import(project['id'], source, cancel, update)
         return jobs.submit(project['id'], 'importing', operation)
 
     @app.get('/api/projects/{project_id}')
@@ -168,7 +187,18 @@ def create_app(data: Path | None = None, models: Path | None = None):
 
     @app.get('/api/projects/{project_id}/media')
     def get_media(project_id: str):
-        path = source_path(store.get(project_id))
+        project = store.get(project_id)
+        source = source_path(project)
+        if not project.get('videoCodec'):
+            project = store.update(project_id, **media.probe(source))
+        if project.get('preview'):
+            path = store.directory(project_id) / project['preview']
+            if not path.is_file():
+                raise HTTPException(409, 'Preview is not ready yet.')
+        elif media.needs_preview(source.suffix, project):
+            raise HTTPException(409, 'This video needs a browser preview. Re-import it to prepare one.')
+        else:
+            path = source
         return FileResponse(path)
 
     @app.put('/api/projects/{project_id}/transcript')
