@@ -1,6 +1,6 @@
 # Cliploom intelligence upgrade
 
-Status: proposed for review. Titash prefers local processing and permits optional paid APIs. No upgrade code or paid API calls have been made.
+Status: approved by Titash on 2026-10-27 ("go ahead with the expanded scope"). Local processing is preferred; paid APIs remain explicitly optional. No paid API calls are authorized as part of implementation verification without provider/data/cost confirmation.
 
 ## Outcome
 
