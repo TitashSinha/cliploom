@@ -1,5 +1,7 @@
 # Verification — 2026-10-26
 
+This page records the initial editor delivery. The expanded local intelligence upgrade is documented separately in [Intelligence verification](INTELLIGENCE-VERIFICATION.md).
+
 ## Automated checks
 
 - Backend: **18 passed**, covering real media probing, invalid inputs/SRT/ranges, caption trim boundaries, persistence/restart recovery, overlapping jobs, process-tree cancellation, byte-range serving, absent models, browser origin checks, and MOV/ProRes preview conversion.

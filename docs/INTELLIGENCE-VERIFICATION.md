@@ -44,6 +44,12 @@ These fixture timings and qualitative observations are functional evidence, not 
 
 ## Verification boundary
 
+## Review and delivery
+
+Text-analysis, framing, and interface task reviews passed. Framing review initially found presentation-timestamp and fractional-boundary defects; both were fixed and covered by seven focused regressions. The final independent whole-branch review found no Critical, Important, or Minor issues and approved merging.
+
+The Windows intelligence transfer archive was built and verified using CRC and every manifest SHA-256. A separate archive checksum accompanies the ZIP. Required setup scripts, compiled interface, tiny speech weights, and face model are included; personal projects/media, environments, API credentials, Ollama runtime, and language-model weights are excluded. The final archive is regenerated after this delivery record so its source and built interface match the delivered revision.
+
 Paid-provider behavior is tested with deterministic protocol fixtures, including explicit consent, source validation, bounded requests, and secret isolation. No live paid-provider request was made. Compatibility with every provider/model is not established.
 
 Speaker selection remains an estimate from local mouth motion and speech activity. Overlapping/offscreen speech, occlusion, cuts, or subtle motion can reduce reliability. Inspect the path and exported clip. Rotated/non-square-pixel sources require a normalized copy for automatic tracking; manual framing remains available.

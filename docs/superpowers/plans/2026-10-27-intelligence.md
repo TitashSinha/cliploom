@@ -64,7 +64,7 @@ Files: src/types.ts, src/components/AnalysisPanel.tsx, src/components/FramingPan
 
 Files: scripts/setup-intelligence.ps1, backend/setup_vision.py, scripts/intelligence-smoke.py, scripts/package-transfer.py, requirements-intelligence.txt, README.md, TRANSFER - READ FIRST.md, docs/INTELLIGENCE-VERIFICATION.md.
 
-- [ ] Install a local Ollama runtime and a suitable model using official sources; do not add startup services or expose it publicly. Record installation/model sizes and paths.
-- [ ] Install/verify local vision dependencies and model. Keep optional dependency failures actionable without breaking basic editing.
-- [ ] Run real contextual analysis, media tracking/render checks, existing automated suites/build, browser flow, and final independent review.
-- [ ] Update instructions and verified limits; create a new checksum-verified transfer ZIP without secrets/media/LLM weights. Commit, push, fast-forward main when checks pass, verify remote SHA, and leave the updated app usable locally.
+- [x] Install a local Ollama runtime and a suitable model using official sources; do not add startup services or expose it publicly. Record installation/model sizes and paths.
+- [x] Install/verify local vision dependencies and model. Keep optional dependency failures actionable without breaking basic editing.
+- [x] Run real contextual analysis, media tracking/render checks, existing automated suites/build, browser flow, and final independent review.
+- [x] Update instructions and verified limits; create a new checksum-verified transfer ZIP without secrets/media/LLM weights. Commit, push, fast-forward main when checks pass, verify remote SHA, and leave the updated app usable locally.
