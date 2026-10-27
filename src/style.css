@@ -14,3 +14,51 @@
 
 .studio-layout > * { min-width: 0; }
 .preview-stage { min-width: 0; }
+/* Local intelligence keeps the existing paper, coral, and plum controls. */
+.analysis-controls{padding:18px;border-top:1px solid var(--border);border-bottom:1px solid var(--border);background:#fdfbfd}
+.control-heading{display:flex;align-items:center;gap:7px;color:#a58ba9;margin-bottom:9px}
+.control-heading h3{font-size:12px;font-weight:650;letter-spacing:-.015em;color:var(--ink)}
+.control-heading a{font-size:10px;text-decoration:underline;margin-left:auto;white-space:nowrap}
+.intelligence-note{font-size:10px;line-height:1.7;color:var(--muted);margin:9px 0;overflow-wrap:anywhere}
+.intelligence-fields{border:0;padding:0;margin:14px 0 0;min-width:0}
+.intelligence-fields select,.intelligence-fields textarea{font-size:11px;margin-bottom:13px}
+.intelligence-fields textarea{resize:vertical;line-height:1.6}
+.intelligence-fields label>.muted{float:right;font-size:9px;font-weight:400}
+.duration-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.duration-fields label{font-size:10px;min-width:0}
+.duration-fields input{font-size:11px;display:block;margin-top:7px;min-width:0}
+.analysis-action{width:100%;font-size:11px;min-height:39px;white-space:normal;margin-top:7px;padding:10px 11px}
+.api-disclosure{background:#fbf0e9;border:1px solid #edd7cb;border-radius:8px;padding:12px;margin-bottom:14px;overflow-wrap:anywhere}
+.api-disclosure strong{font-size:10px;display:block;font-weight:650}
+.api-disclosure p{font-size:10px;line-height:1.7;margin:7px 0;color:#956b5c}
+.consent-control{display:flex;align-items:start;gap:9px;font-size:10px;line-height:1.7;margin:10px 0 0}
+.consent-control input{flex-shrink:0;margin-top:3px}
+.analysis-provenance{font-size:9px;padding:11px;border:1px solid var(--border);border-radius:7px;background:#fff;line-height:1.7;overflow-wrap:anywhere}
+.analysis-provenance strong,.analysis-provenance span{display:block}
+.analysis-provenance span{color:var(--muted);margin-top:4px}
+.candidate>.candidate-evidence{display:block;font-size:9px;margin-top:10px;line-height:1.7}
+.candidate-origin{display:block;color:#92779e;overflow-wrap:anywhere}
+.score-breakdown{display:grid;grid-template-columns:1fr 1fr;gap:4px 8px;margin-top:7px}
+.score-breakdown>span{display:flex;justify-content:space-between;gap:4px;font-size:9px;color:#96869c}
+.score-breakdown b{color:#80638d;font-weight:600;white-space:nowrap}
+.candidate-sources{display:block;margin-top:6px;color:#a290a6;font-size:8px}
+.candidate small{align-items:start;line-height:1.7;font-size:9px}
+.candidate small svg{margin-top:2px}
+.framing-controls{border-top:1px solid var(--border);padding-top:16px;margin:4px 0 18px}
+.framing-mode{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+.framing-mode button{border:1px solid var(--border);border-radius:7px;padding:10px 5px;font-size:9px;line-height:1.5}
+.framing-mode button.selected{background:#f4edf7;border-color:#bba0c6;color:#80638d}
+.crop-path{font-size:10px;border:1px solid var(--border);border-radius:8px;padding:11px;margin-top:14px;overflow-wrap:anywhere}
+.crop-path summary,.setup-details summary{cursor:pointer;font-size:10px;font-weight:600;line-height:1.6}
+.crop-path p{font-size:9px;line-height:1.7;margin-top:9px;color:var(--muted)}
+.crop-path p.field-error{color:#bd6d58}
+.crop-path svg{display:block;width:100%;height:auto;margin-top:12px}
+.path-labels{display:flex;flex-wrap:wrap;justify-content:space-between;gap:5px;color:var(--muted);font-size:8px;margin-bottom:12px}
+.crop-path label{font-size:9px;margin-bottom:0}
+.crop-path select{font-size:9px;margin-top:7px;max-width:100%}
+.setup-details{margin-top:18px}
+.settings-grid>.panel,.studio-sidebar>*{min-width:0}
+@media(max-width:780px){.studio-sidebar{display:flex;flex-direction:column}.studio-sidebar>.panel{width:100%}.analysis-controls{padding:16px}.score-breakdown{grid-template-columns:1fr 1fr}}
+@media(max-width:480px){.preview-bottom{align-items:start;flex-wrap:wrap}.preview-bottom>span{font-size:8px}.framing-mode button{font-size:9px}.control-heading h3{font-size:11px}}
+
+.analysis-panel{padding:0;overflow:hidden}.analysis-panel .analysis-controls{border:0;padding:20px}.analysis-panel .control-heading h3{font-size:13px}
