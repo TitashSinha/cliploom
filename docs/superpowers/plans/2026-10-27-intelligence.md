@@ -54,11 +54,11 @@ Interfaces:
 
 Files: src/types.ts, src/components/AnalysisPanel.tsx, src/components/FramingPanel.tsx, src/components/Studio.tsx, src/components/IntelligenceSettings.tsx, src/App.tsx, src/style.css; tests for crop interpolation/state guards.
 
-- [ ] Add typed status/config/action contracts and analyzing/tracking busy states.
-- [ ] Add local model selection, content goal, duration controls, explicit API consent, and an explicit basic-mode action. Settings explain model install and environment-only API credentials.
-- [ ] Display score breakdowns, provenance, reasons, and editorial labels. Preserve manual editing and previous results on failure.
-- [ ] Add manual/face/speaker controls, analysis progress, confidence/limitations, and inspectable crop path. Preview uses the same track interpolation as export; changes to range/aspect/manual crop invalidate use of the old path.
-- [ ] Build, browser-check default/mobile views and full analysis-to-export flow. Obtain review and push UI checkpoint.
+- [x] Add typed status/config/action contracts and analyzing/tracking busy states.
+- [x] Add local model selection, content goal, duration controls, explicit API consent, and an explicit basic-mode action. Settings explain model install and environment-only API credentials.
+- [x] Display score breakdowns, provenance, reasons, and editorial labels. Preserve manual editing and previous results on failure.
+- [x] Add manual/face/speaker controls, analysis progress, confidence/limitations, and inspectable crop path. Preview uses the same track interpolation as export; changes to range/aspect/manual crop invalidate use of the old path.
+- [x] Build, browser-check default/mobile views and full analysis-to-export flow. Obtain review and push UI checkpoint.
 
 ## Task 4 — Delivery
 

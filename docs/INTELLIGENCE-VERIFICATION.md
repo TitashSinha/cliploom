@@ -29,6 +29,19 @@ On 2026-10-27, after the framing timeline fixes:
 
 These fixture timings and qualitative observations are functional evidence, not promised speed or a speaker/clip-quality accuracy benchmark.
 
+## Interface checks
+
+- Frontend tests: **9 passed**. Production TypeScript/Vite build passes.
+- Settings separately show installed Whisper speech models, the local Ollama text model, optional API setup, and local framing readiness.
+- An actual studio action completed local analysis and displayed source segments, model provenance, reasons, and the four editorial rubric scores.
+- Unsaved caption edits disabled analysis/export. Saving updated the transcript and replaced stale LLM suggestions with explicitly labelled basic suggestions.
+- Selecting an unconfigured API showed disclosure, unchecked/disabled consent, and a disabled action. Reloading returned to Local. No browser credential entry/storage was introduced.
+- Actual speaker analysis produced an active 44-point crop path. Selecting the 1.96-second point sought the source video to 1.96 seconds and applied `96.9375% center`, matching its recorded normalized crop.
+- The tracked clip exported through the studio and appeared under Exports at 202 × 360, 12 seconds. Changing the range disabled automatic export, including after restoring the previous range; switching to Manual enabled manual export.
+- Studio layout checked at 390 × 844 and 1280 × 900 with no horizontal overflow. Screenshots show the synthetic fixture, avoiding inclusion of third-party demo footage.
+
+![Analysis controls and framing modes](screenshots/intelligence-controls.png)
+
 ## Verification boundary
 
 Paid-provider behavior is tested with deterministic protocol fixtures, including explicit consent, source validation, bounded requests, and secret isolation. No live paid-provider request was made. Compatibility with every provider/model is not established.
