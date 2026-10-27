@@ -13,7 +13,7 @@ from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
-from . import captions, media, speech, suggestions
+from . import captions, intelligence, intelligence_routes, media, speech
 from .jobs import Jobs
 from .store import ACTIVE, Store
 
@@ -64,6 +64,7 @@ def create_app(data: Path | None = None, models: Path | None = None):
     app = FastAPI(title='Cliploom', lifespan=lifespan)
     app.state.store = store
     app.state.jobs = jobs
+    intelligence_routes.register(app, store, jobs)
 
     @app.middleware('http')
     async def local_only(request: Request, call_next):
@@ -205,7 +206,7 @@ def create_app(data: Path | None = None, models: Path | None = None):
     def save_transcript(project_id: str, payload: Transcript):
         project = available(project_id)
         segments = captions.validate_segments([s.model_dump() for s in payload.segments], project['duration'])
-        return store.update(project_id, transcript=segments, candidates=suggestions.suggest(segments, project['duration']))
+        return store.update(project_id, transcript=segments, candidates=intelligence.basic_candidates(segments, project['duration']), analysis=intelligence.provenance('basic', None, 'Basic transcript suggestions', 15, 60))
 
     @app.post('/api/projects/{project_id}/srt')
     async def import_srt(project_id: str, request: Request):
@@ -219,7 +220,7 @@ def create_app(data: Path | None = None, models: Path | None = None):
             segments = captions.parse_srt(content.decode('utf-8-sig'), project['duration'])
         except UnicodeDecodeError:
             raise ValueError('Save the SRT file with UTF-8 encoding.') from None
-        return store.update(project_id, transcript=segments, candidates=suggestions.suggest(segments, project['duration']))
+        return store.update(project_id, transcript=segments, candidates=intelligence.basic_candidates(segments, project['duration']), analysis=intelligence.provenance('basic', None, 'Basic transcript suggestions', 15, 60))
 
     @app.post('/api/projects/{project_id}/transcribe', status_code=202)
     def transcribe(project_id: str, payload: Transcribe):
@@ -235,7 +236,7 @@ def create_app(data: Path | None = None, models: Path | None = None):
             result = [dict(s, end=min(s['end'], project['duration'])) for s in result if s['start'] < project['duration']]
             result = captions.validate_segments(result, project['duration'])
             update('suggesting', .95, 'Finding complete thoughts and hook language')
-            store.update(project_id, transcript=result, candidates=suggestions.suggest(result, project['duration']))
+            store.update(project_id, transcript=result, candidates=intelligence.basic_candidates(result, project['duration']), analysis=intelligence.provenance('basic', None, 'Basic transcript suggestions', 15, 60))
         return jobs.submit(project_id, 'transcribing', operation)
 
     @app.post('/api/projects/{project_id}/cancel')

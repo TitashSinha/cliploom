@@ -8,7 +8,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 
-ACTIVE = {'queued', 'importing', 'transcribing', 'suggesting', 'rendering'}
+ACTIVE = {'queued', 'importing', 'transcribing', 'suggesting', 'analyzing', 'rendering'}
 
 
 class Store:

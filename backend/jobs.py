@@ -24,14 +24,17 @@ class Jobs:
             self.store.update(project_id, status='queued', job=job)
 
             def update(state: str, progress: float, message: str):
-                job.update(state=state, progress=progress, message=message)
-                self.store.update(project_id, status=state, job=job)
+                with self.lock:
+                    if self.events.get(project_id) is not cancel:
+                        return
+                    job.update(state=state, progress=progress, message=message)
+                    self.store.update(project_id, status=state, job=job)
 
             def execute():
                 try:
                     if cancel.is_set():
                         raise Cancelled()
-                    update(kind, .02, {'importing': 'Downloading video', 'transcribing': 'Loading local speech model', 'rendering': 'Rendering MP4 on this computer'}[kind])
+                    update(kind, .02, {'importing': 'Downloading video', 'transcribing': 'Loading local speech model', 'rendering': 'Rendering MP4 on this computer', 'analyzing': 'Analyzing transcript moments'}[kind])
                     operation(cancel, update)
                     if cancel.is_set():
                         raise Cancelled()
@@ -46,6 +49,20 @@ class Jobs:
                             self.events.pop(project_id, None)
             self.executor.submit(execute)
             return self.store.get(project_id)
+
+    def publish(self, project_id: str, cancel, *, expected_transcript=None, **changes):
+        """Publish successful work while cancellation and transcript edits are excluded."""
+        with self.lock, self.store.lock:
+            if cancel.is_set() or self.events.get(project_id) is not cancel:
+                raise Cancelled()
+            project = self.store.get(project_id)
+            if expected_transcript is not None and project['transcript'] != expected_transcript:
+                raise ValueError('Transcript changed during analysis. Retry; previous results are safe.')
+            job = dict(project['job'], state='completed', progress=1, message='Ready')
+            result = self.store.update(project_id, **changes, status='completed', job=job)
+            # A cancellation received after publication belongs to already finished work.
+            self.events.pop(project_id, None)
+            return result
 
     def cancel(self, project_id: str):
         with self.lock:
