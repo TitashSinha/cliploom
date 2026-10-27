@@ -1,0 +1,23 @@
+{
+  "description": "Synthetic evaluation transcript. All examples are hypothetical, not claims about an actual business.",
+  "goal": "Find useful, complete lessons for a creator. Preserve qualifications and avoid misleading success claims.",
+  "segments": [
+    {"start": 0, "end": 5, "text": "Here is a hypothetical headline that sounds impressive: we doubled revenue in one month."},
+    {"start": 5, "end": 10, "text": "But that would be misleading on its own, because we tripled our advertising spend to get there."},
+    {"start": 10, "end": 15, "text": "In this example profit actually fell, and most customers did not return."},
+    {"start": 15, "end": 20, "text": "The lesson is to measure profit and retention alongside revenue before calling an experiment a success."},
+    {"start": 20, "end": 25, "text": "A screenshot of revenue alone cannot tell you whether a business is getting healthier."},
+    {"start": 25, "end": 30, "text": "Now let us move to a different problem: turning a long interview into a useful short clip."},
+    {"start": 30, "end": 35, "text": "Start by choosing one question your viewer actually cares about."},
+    {"start": 35, "end": 40, "text": "Keep the explanation and its conclusion together so the short makes sense without the full interview."},
+    {"start": 40, "end": 45, "text": "For example, if a guest describes a mistake, include what they changed and what they learned."},
+    {"start": 45, "end": 50, "text": "That gives the audience a complete idea instead of a dramatic sentence with the useful part missing."},
+    {"start": 50, "end": 55, "text": "Then check the captions against the recording, especially names, numbers, and words that reverse the meaning."},
+    {"start": 55, "end": 60, "text": "A clean caption is helpful, but an accurate caption is essential."},
+    {"start": 60, "end": 65, "text": "One final tip: do not decide whether a clip worked from a single view count."},
+    {"start": 65, "end": 70, "text": "Look at whether the intended audience understood the idea and took the action you wanted."},
+    {"start": 70, "end": 75, "text": "Compare several clips with a similar goal before changing the entire strategy."},
+    {"start": 75, "end": 80, "text": "That is a better learning loop than chasing a different trend after every upload."},
+    {"start": 80, "end": 85, "text": "Next I want to tell you the secret that changes everything, and the reason it works is"}
+  ]
+}
