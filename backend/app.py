@@ -13,7 +13,7 @@ from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
-from . import captions, intelligence, intelligence_routes, media, speech
+from . import captions, intelligence, intelligence_routes, framing, framing_routes, media, speech
 from .jobs import Jobs
 from .store import ACTIVE, Store
 
@@ -46,6 +46,7 @@ class Render(BaseModel):
     style: str = 'bold'
     captions: bool = True
     title: str = Field(default='My clip', max_length=180)
+    framingId: str | None = Field(default=None, max_length=64)
 
 
 def create_app(data: Path | None = None, models: Path | None = None):
@@ -65,6 +66,7 @@ def create_app(data: Path | None = None, models: Path | None = None):
     app.state.store = store
     app.state.jobs = jobs
     intelligence_routes.register(app, store, jobs)
+    framing_routes.register(app, store, jobs, model_root)
 
     @app.middleware('http')
     async def local_only(request: Request, call_next):
@@ -247,33 +249,45 @@ def create_app(data: Path | None = None, models: Path | None = None):
 
     @app.post('/api/projects/{project_id}/render', status_code=202)
     def render(project_id: str, payload: Render):
-        project = available(project_id)
-        source = source_path(project)
-        media.validate_range(payload.start, payload.end, project['duration'])
-        if payload.aspect not in {'vertical', 'square', 'original'} or payload.style not in {'plain', 'bold', 'karaoke'}:
-            raise ValueError('Choose a supported aspect ratio and caption style.')
-        render_id = uuid.uuid4().hex
-        directory = store.directory(project_id)
-        target = directory / f'{render_id}.mp4'
-        subtitle = directory / f'{render_id}.ass'
-        def operation(cancel, update):
-            try:
-                caption_path = None
-                if payload.captions and project['transcript']:
-                    subtitle.write_text(captions.build_ass(project['transcript'], payload.start, payload.end, payload.style), encoding='utf-8-sig')
-                    caption_path = subtitle
-                media.render(source, target, payload.start, payload.end, payload.aspect, payload.crop, caption_path, cancel)
-                if cancel.is_set():
-                    raise media.Cancelled()
-                result = dict(id=render_id, filename=target.name, title=payload.title, **payload.model_dump(exclude={'title'}), **media.probe(target))
-                current = store.get(project_id)
-                store.update(project_id, renders=[*current['renders'], result])
-            except Exception:
-                target.unlink(missing_ok=True)
-                raise
-            finally:
-                subtitle.unlink(missing_ok=True)
-        return jobs.submit(project_id, 'rendering', operation)
+        with jobs.lock, store.lock:
+            project = available(project_id)
+            source = source_path(project)
+            media.validate_range(payload.start, payload.end, project['duration'])
+            if payload.aspect not in {'vertical', 'square', 'original'} or payload.style not in {'plain', 'bold', 'karaoke'}:
+                raise ValueError('Choose a supported aspect ratio and caption style.')
+            crop_track = None
+            if payload.framingId:
+                crop_track = framing.validate_cached(project.get('framing'),payload.framingId,source,media.probe(source),
+                                                     payload.start,payload.end,payload.aspect)
+            render_id = uuid.uuid4().hex
+            directory = store.directory(project_id)
+            target = directory / f'{render_id}.mp4'
+            subtitle = directory / f'{render_id}.ass'
+            def operation(cancel, update):
+                try:
+                    caption_path = None
+                    if payload.captions and project['transcript']:
+                        subtitle.write_text(captions.build_ass(project['transcript'], payload.start, payload.end, payload.style), encoding='utf-8-sig')
+                        caption_path = subtitle
+                    if crop_track:
+                        media.render(source, target, payload.start, payload.end, payload.aspect, payload.crop, caption_path, cancel, crop_track)
+                    else:
+                        media.render(source, target, payload.start, payload.end, payload.aspect, payload.crop, caption_path, cancel)
+                    if cancel.is_set():
+                        raise media.Cancelled()
+                    result = dict(id=render_id, filename=target.name, title=payload.title, **payload.model_dump(exclude={'title'}), **media.probe(target))
+                    if crop_track:
+                        result['framingMode'] = project['framing']['mode']
+                        result['framingAnalysisVersion'] = project['framing']['analysisVersion']
+                    with jobs.lock, store.lock:
+                        current = store.get(project_id)
+                        jobs.publish(project_id,cancel,renders=[*current['renders'],result])
+                except Exception:
+                    target.unlink(missing_ok=True)
+                    raise
+                finally:
+                    subtitle.unlink(missing_ok=True)
+            return jobs.submit(project_id, 'rendering', operation)
 
     @app.get('/api/projects/{project_id}/exports/{render_id}')
     def download(project_id: str, render_id: str):

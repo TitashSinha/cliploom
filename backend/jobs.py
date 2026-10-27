@@ -34,7 +34,7 @@ class Jobs:
                 try:
                     if cancel.is_set():
                         raise Cancelled()
-                    update(kind, .02, {'importing': 'Downloading video', 'transcribing': 'Loading local speech model', 'rendering': 'Rendering MP4 on this computer', 'analyzing': 'Analyzing transcript moments'}[kind])
+                    update(kind, .02, {'importing': 'Downloading video', 'transcribing': 'Loading local speech model', 'rendering': 'Rendering MP4 on this computer', 'analyzing': 'Analyzing transcript moments', 'tracking': 'Loading local face tracking model'}[kind])
                     operation(cancel, update)
                     if cancel.is_set():
                         raise Cancelled()

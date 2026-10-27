@@ -60,8 +60,19 @@ def probe(path: Path) -> dict:
         if duration > 7200:
             raise ValueError('Please use a video no longer than two hours.')
         audio = next((s for s in info['streams'] if s['codec_type']=='audio'), {})
+        rotation = float(video.get('tags', {}).get('rotate', 0))
+        for side in video.get('side_data_list', []):
+            if 'rotation' in side:
+                rotation = float(side['rotation'])
+        sar = video.get('sample_aspect_ratio', '1:1')
+        try:
+            numerator, denominator = map(float, sar.split(':'))
+            sample_aspect = numerator/denominator if denominator else 1.
+        except (ValueError, AttributeError):
+            sample_aspect = 1.
         return dict(duration=duration, width=width, height=height, videoCodec=video.get('codec_name'),
-                    audioCodec=audio.get('codec_name'), pixelFormat=video.get('pix_fmt'), hasAudio=bool(audio))
+                    audioCodec=audio.get('codec_name'), pixelFormat=video.get('pix_fmt'), hasAudio=bool(audio),
+                    rotation=rotation, sampleAspectRatio=sample_aspect)
     except (KeyError, StopIteration, json.JSONDecodeError):
         raise ValueError('This file does not contain a readable video stream.') from None
 
@@ -85,11 +96,12 @@ def preview(source: Path, target: Path, cancel: threading.Event):
 
 
 def render(source: Path, target: Path, start: float, end: float, aspect: str, crop: float,
-           subtitle: Path | None, cancel: threading.Event):
+           subtitle: Path | None, cancel: threading.Event, crop_track: list[dict] | None = None):
     filters = []
     if aspect != 'original':
         ratio = '9/16' if aspect == 'vertical' else '1'
-        filters.append(f"crop=w='min(iw,ih*{ratio})':h='min(ih,iw/({ratio}))':x='(iw-ow)*{crop}':y='(ih-oh)/2'")
+        position = crop_expression(crop_track, start) if crop_track else str(crop)
+        filters.append(f"crop=w='min(iw,ih*{ratio})':h='min(ih,iw/({ratio}))':x='clip((iw-ow)*({position}),0,iw-ow)':y='(ih-oh)/2'")
     filters.append("scale=w='min(720,iw)':h=-2:force_divisible_by=2,setsar=1")
     if subtitle:
         # FFmpeg filter escaping differs from argument escaping, especially on Windows.
@@ -100,3 +112,23 @@ def render(source: Path, target: Path, start: float, end: float, aspect: str, cr
                '-c:v', 'libx264', '-preset', 'fast', '-crf', '21', '-pix_fmt', 'yuv420p',
                '-c:a', 'aac', '-b:a', '160k', '-movflags', '+faststart', str(target)]
     run(command, cancel)
+
+
+def crop_expression(points: list[dict], start: float) -> str:
+    """Bounded piecewise-linear normalized path; t is relative to input -ss.
+
+    Sum finite clipped ramps rather than deeply nested conditionals. Each ramp
+    contributes its delta only over its own segment, including flat segments.
+    """
+    if not 2 <= len(points) <= 96:
+        raise ValueError('Framing crop path must contain 2 to 96 points.')
+    for index, point in enumerate(points):
+        if (not all(math.isfinite(point[key]) for key in ('time','crop')) or not 0<=point['crop']<=1
+                or (index and point['time']<=points[index-1]['time'])):
+            raise ValueError('Framing crop path contains invalid points.')
+    terms = [f"{points[0]['crop']:.8f}"]
+    for a,b in zip(points,points[1:]):
+        delta = b['crop']-a['crop']
+        if abs(delta)>1e-8:
+            terms.append(f"({delta:.8f})*clip((t-({a['time']-start:.8f}))/{b['time']-a['time']:.8f},0,1)")
+    return 'clip('+ '+'.join(terms)+',0,1)'
