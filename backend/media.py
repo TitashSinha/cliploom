@@ -119,6 +119,8 @@ def crop_expression(points: list[dict], start: float) -> str:
 
     Sum finite clipped ramps rather than deeply nested conditionals. Each ramp
     contributes its delta only over its own segment, including flat segments.
+    Preserve double precision for time offsets and durations:
+    fixed decimal rounding can turn a valid tiny interval into division by zero.
     """
     if not 2 <= len(points) <= 96:
         raise ValueError('Framing crop path must contain 2 to 96 points.')
@@ -130,5 +132,5 @@ def crop_expression(points: list[dict], start: float) -> str:
     for a,b in zip(points,points[1:]):
         delta = b['crop']-a['crop']
         if abs(delta)>1e-8:
-            terms.append(f"({delta:.8f})*clip((t-({a['time']-start:.8f}))/{b['time']-a['time']:.8f},0,1)")
+            terms.append(f"({delta:.8f})*clip((t-({a['time']-start:.17g}))/{b['time']-a['time']:.17g},0,1)")
     return 'clip('+ '+'.join(terms)+',0,1)'

@@ -10,7 +10,7 @@ from pathlib import Path
 
 from . import media
 
-ANALYSIS_VERSION = 'landmarks-motion-v1'
+ANALYSIS_VERSION = 'landmarks-motion-v2'
 MAX_POINTS = 96
 SAMPLE_HZ = 4
 MAX_DIMENSION = 640
@@ -76,6 +76,26 @@ def validate_cached(track, framing_id, source, info, start, end, aspect):
     return points
 
 
+def presentation_origin(container):
+    """Return the input origin used by FFmpeg's presentation-relative input seek.
+
+    Container start includes audio/video offsets; zeroing only the video stream
+    would desynchronize it from the preview and selected-range VAD. When absent,
+    allow zero only if every audio/video stream explicitly starts at zero.
+    Ambiguous origins require re-import rather than silently tracking other frames.
+    """
+    if container.start_time is not None:
+        origin = container.start_time / 1_000_000  # libav AV_TIME_BASE units
+        if math.isfinite(origin):
+            return origin
+    else:
+        streams = [s for s in container.streams if s.type in {'audio', 'video'}]
+        if streams and all(s.start_time == 0 for s in streams):
+            return 0.
+    raise ValueError("Automatic framing cannot determine this video's presentation timeline. "
+                     'Export a fresh copy and re-import it, or use manual framing.')
+
+
 def choose_path(samples, start, end, mode, aspect, fallback, width, height, cancel):
     """Match face tracks, require temporal mouth evidence, and hold on uncertainty.
 
@@ -95,7 +115,7 @@ def choose_path(samples, start, end, mode, aspect, fallback, width, height, canc
     for sample in samples:
         check_cancel(cancel)
         now = float(sample['time'])
-        if now < start or now >= end:
+        if now < start or now >= end or now < last_time:
             continue
         total += 1
         if sample.get('shot'):
@@ -160,7 +180,8 @@ def choose_path(samples, start, end, mode, aspect, fallback, width, height, canc
         else:
             confidence = 0.
             fallback_count += 1
-        point = dict(time=round(now, 6), crop=round(position, 6), confidence=round(confidence, 4))
+        # Keep full PTS precision: rounding can move a boundary sample before start.
+        point = dict(time=now, crop=round(position, 6), confidence=round(confidence, 4))
         if points[-1]['time'] == point['time']:
             points[-1] = point
         else:
@@ -256,17 +277,19 @@ def analyze(source, info, start, end, mode, aspect, crop, models=None, *, cancel
     samples = []
     with vision.FaceLandmarker.create_from_options(options) as detector, av.open(str(source)) as container:
         stream = container.streams.video[0]
-        # Seek to the preceding keyframe; discard preroll before the selected range.
-        container.seek(int(start / float(stream.time_base)),stream=stream,backward=True)
+        origin = presentation_origin(container)
+        # PyAV seeks/decodes raw stream PTS; UI, VAD and FFmpeg input -ss use
+        # seconds relative to the container origin (which may precede video).
+        container.seek(math.floor((start+origin) / float(stream.time_base)),stream=stream,backward=True)
         next_time, previous, timestamp = start, None, -1
         for frame in container.decode(stream):
             check_cancel(cancel)
             if frame.time is None:
                 continue
-            now = float(frame.time)
+            now = float(frame.time)-origin
             if now >= end:
                 break
-            if now < next_time-.0001:
+            if now < start or now < next_time-.0001:
                 continue
             if len(samples)>=math.ceil((end-start)*SAMPLE_HZ)+1:
                 break
