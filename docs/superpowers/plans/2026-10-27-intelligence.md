@@ -29,10 +29,10 @@ Interfaces:
 - Candidates extend the current shape with `engine`, `model`, `scores:{hook,clarity,payoff,completeness}` (each 0–5), and `sourceSegments` (original transcript IDs). Project `analysis` records provenance and an editorial-estimate label.
 - Environment: `CLIPLOOM_OLLAMA_URL` loopback-only, `CLIPLOOM_ANALYSIS_MODEL` default `qwen3.5:4b`; `CLIPLOOM_API_BASE_URL`, `CLIPLOOM_API_MODEL`, `CLIPLOOM_API_KEY` for optional chat-completions API.
 
-- [ ] Write failing tests for bounded chunking, invalid IDs/JSON/scores/ranges, overlaps, consent/secret isolation, errors, cancellation, and preserved prior candidates.
-- [ ] Implement structured source-ID prompting, response validation, source-bound range construction, deduplication, top-12 editorial ordering, and safe status/error responses.
-- [ ] Add analyzing to ACTIVE/job messages; ensure successful result publication is atomic against cancellation and transcript edits.
-- [ ] Run tests and obtain task review. Wire and exercise actual Ollama inference; commit/push verified A checkpoint.
+- [x] Write failing tests for bounded chunking, invalid IDs/JSON/scores/ranges, overlaps, consent/secret isolation, errors, cancellation, and preserved prior candidates.
+- [x] Implement structured source-ID prompting, response validation, source-bound range construction, deduplication, top-12 editorial ordering, and safe status/error responses.
+- [x] Add analyzing to ACTIVE/job messages; ensure successful result publication is atomic against cancellation and transcript edits.
+- [x] Run tests and obtain task review. Wire and exercise actual Ollama inference; commit/push verified A checkpoint.
 
 ## Task 2 — Vision tracking and crop rendering
 
@@ -45,10 +45,10 @@ Interfaces:
 - Project `framing`: `{version:1,id,start,end,mode,aspect,points:[{time,crop,confidence}],summary,...}`. Point `time` is absolute source seconds; `crop` is normalized horizontal position (0–1). Keep a stable fallback when ambiguous. Record source dimensions and analysis version for cache validation.
 - Render accepts optional `framingId`. Validate cached range/aspect/source metadata. The same normalized track supplies browser preview and FFmpeg crop motion. Without ID, render is manual as before.
 
-- [ ] Write failing tests for track choice, low confidence, no faces, shot changes, smoothing, bounds, cancelled publication, and stale cached track rejection.
-- [ ] Decode only selected range at bounded resolution/sample rate; derive local mouth-motion and audio activity, choose stable face tracks, and produce smoothed crop points.
-- [ ] Implement a deterministic FFmpeg expression using trim-relative time; clamp crop coordinates and verify actual frame positions with a real generated test video.
-- [ ] Exercise the real vision model on an authorized multi-person speaking fixture when available; report any unavailable verification plainly. Obtain task review, commit/push B checkpoint.
+- [x] Write failing tests for track choice, low confidence, no faces, shot changes, smoothing, bounds, cancelled publication, and stale cached track rejection.
+- [x] Decode only selected range at bounded resolution/sample rate; derive local mouth-motion and audio activity, choose stable face tracks, and produce smoothed crop points.
+- [x] Implement a deterministic FFmpeg expression using trim-relative time; clamp crop coordinates and verify actual frame positions with a real generated test video.
+- [x] Exercise the real vision model on an authorized multi-person speaking fixture when available; report any unavailable verification plainly. Obtain task review, commit/push B checkpoint.
 
 ## Task 3 — Studio and settings UI
 

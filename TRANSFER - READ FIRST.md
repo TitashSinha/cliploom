@@ -4,6 +4,8 @@
 
 The app source, ready-built interface, setup/start shortcuts, locked dependencies, and tiny speech model. No Git account or clone is needed. Your personal videos, projects, exports, credentials, installed Python environment, and node_modules are excluded.
 
+The intelligence bundle also includes the small face-landmark model when installed. Ollama, its multi-gigabyte language model weights, and API keys are excluded. See `docs/INTELLIGENCE.md` for optional local intelligence and API setup.
+
 This is an installable transfer bundle, not a standalone executable or fully offline installer. Internet is required for the first dependency installation.
 
 ## On the new PC
@@ -15,6 +17,8 @@ This is an installable transfer bundle, not a standalone executable or fully off
 5. Open **http://127.0.0.1:8765** in your browser. Check **Settings**: video tools and the tiny model should say Ready/Installed.
 
 The included model avoids downloading the speech weights again. Setup may contact the model host to check its files. If Windows marks downloaded scripts as blocked, right-click the ZIP, open **Properties**, choose **Unblock** if shown, then extract it again.
+
+For automatic framing and contextual local recommendations, run `scripts\setup-intelligence.ps1` after the normal setup. Install Ollama, then run `scripts\setup-intelligence.ps1 -PullModel` to download the default language model. This is an additional one-time download of about 3.3 GB plus the Ollama runtime. Smaller installed local models can be selected in Settings; performance and quality vary by PC. Basic editing, transcription, and manual export do not require Ollama.
 
 Official prerequisite downloads:
 

@@ -4,6 +4,8 @@
 
 Upload a video or import a public YouTube link, transcribe it locally, and choose the moments you want to share. Edit the transcript, adjust the framing, style your captions, and export a clean MP4. Your projects stay on your computer, with no subscription or export credits.
 
+Optional local intelligence adds contextual clip recommendations, explained editorial scores, face-following, and estimated speaker framing. A configured paid text API can be selected explicitly for clip analysis; it is never an automatic fallback.
+
 ![Cliploom landing page](docs/screenshots/landing.png)
 
 ## Use it on this computer
@@ -16,8 +18,8 @@ cd B:\Claude\Projects\cliploom
 ```
 
 1. Upload an MP4, MOV, WebM, or MKV, or paste a public YouTube URL.
-2. With the selected model installed, transcription starts automatically. Review the suggested moments or choose start/end times yourself.
-3. Edit and save captions, select vertical/square/original framing, adjust horizontal crop, and choose a caption style.
+2. With the selected speech model installed, transcription starts automatically. Use **Analyze moments** for contextual LLM recommendations, choose **Basic suggestions**, or set start/end times yourself.
+3. Edit and save captions, select vertical/square/original framing, choose manual/face/speaker crop controls, and style your captions. Inspect automatic framing before exporting.
 4. Export a clip, then open **Exports** to download the finished MP4.
 
 The local library includes a **Studio soundcheck** sample with synthesized narration and verified exports. It is a test recording, not footage from a real creator.
@@ -46,14 +48,30 @@ For a larger local speech model:
 
 Select the installed model in Settings and refresh status. Inference uses CPU/int8. Without a model, trim manually, import SRT captions, or add a caption for a selected range.
 
+## Optional intelligence setup
+
+For local face/speaker framing and contextual transcript analysis:
+
+```powershell
+.\scripts\setup-intelligence.ps1
+# Install Ollama from https://ollama.com/download/windows, then:
+.\scripts\setup-intelligence.ps1 -PullModel
+```
+
+The default language model is `qwen3.5:4b`, about 3.3 GB, separate from the smaller speech and face models. The supplied start helper can start a local-only Ollama service. Select the installed language model in Settings, save your transcript, and analyze a content goal and duration range. No paid API is required.
+
+Optional API analysis uses environment-only credentials and explicit per-analysis consent. A masked-key launcher is provided; see [Intelligence setup, privacy, and limits](docs/INTELLIGENCE.md). Paid-provider support is tested through protocol fixtures; no live paid calls were made during development.
+
 ## Storage and limits
 
 - Projects/media/exports: `data/`. Models: `models/`. Both are ignored by Git; back them up to preserve local work.
 - Upload limit: **2,048 MB** by default. Sources: **2 hours** maximum. Exported clips: **0.1–180 seconds**.
 - Browser-incompatible sources get a local H.264/AAC preview. Exports use the original source, with width capped at 720 pixels without forced upscaling.
 - One job runs at a time. Queued/active work is marked interrupted after a server restart and can be retried; jobs do not automatically resume.
-- Suggested moments use transcript heuristics, not virality prediction. Caption highlights use approximate timing within transcript segments. No automatic speaker tracking.
-- Transcription and rendering are local. YouTube import contacts YouTube; model setup contacts the model host. No account, subscription, paid API, or social publishing integration.
+- Basic suggestions use transcript heuristics; Local/API analysis evaluates context and returns source-bound ranges and explanations. Editorial scores are not probabilities of virality or predicted views.
+- Face-follow and speaker modes use local vision. Speaker selection is an estimate from mouth motion and speech activity, with stable fallback crops when evidence is uncertain. Rotated and non-square-pixel sources require an upright/square-pixel copy for automatic tracking; manual framing still works.
+- Caption highlights use approximate timing within transcript segments.
+- Transcription and rendering are local. YouTube import contacts YouTube; model setup contacts the model host. No account or subscription is required. Optional API analysis sends only transcript/goal after explicit consent; social publishing is not integrated.
 - Public YouTube availability depends on the source, region, and extraction support. Private/restricted/unavailable sources may fail with an actionable error.
 - The service binds to loopback and checks Host/Origin headers. It is for one local user, not public hosting or multiple server processes.
 

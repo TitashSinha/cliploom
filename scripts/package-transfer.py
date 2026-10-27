@@ -26,6 +26,9 @@ def main():
         if not path.is_file():
             raise SystemExit(f'Missing speech model file: {name}')
         files.add(path)
+    vision = ROOT / 'models/vision/face_landmarker.task'
+    if vision.is_file():
+        files.add(vision)
     forbidden = {'.git', '.venv', 'node_modules', 'data', '__pycache__'}
     manifest = {}
     output.parent.mkdir(parents=True, exist_ok=True)
@@ -35,7 +38,8 @@ def main():
             if any(part in forbidden for part in relative.parts) or path.name.startswith('.env'):
                 raise SystemExit(f'Refusing to bundle runtime/private file: {relative}')
             archive_path = 'Cliploom/' + relative.as_posix()
-            manifest[archive_path] = hashlib.file_digest(path.open('rb'), 'sha256').hexdigest()
+            with path.open('rb') as stream:
+                manifest[archive_path] = hashlib.file_digest(stream, 'sha256').hexdigest()
             archive.write(path, archive_path)
         archive.writestr('Cliploom/TRANSFER-MANIFEST.json', json.dumps(manifest, indent=2))
     with zipfile.ZipFile(output) as archive:
